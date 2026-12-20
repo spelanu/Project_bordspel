@@ -1534,7 +1534,10 @@ function restorePlayerSetup(snapshot) {
 }
 
 function restoreSavedGameInterface(snapshot, initialLocationCode) {
-  if (snapshot.ui.screen === "roles") {
+  const requestedLocation = checkpointLocations.find(
+    ({ code }) => code === initialLocationCode,
+  );
+  if (snapshot.ui.screen === "roles" && !requestedLocation) {
     showScreen(roleRevealScreen);
     if (snapshot.ui.roleStep === "handoff") {
       showHandoff();
@@ -1546,7 +1549,7 @@ function restoreSavedGameInterface(snapshot, initialLocationCode) {
     return;
   }
 
-  if (snapshot.ui.screen !== "location") {
+  if (snapshot.ui.screen !== "location" && !requestedLocation) {
     showScreen(activeHomeScreen);
     return;
   }
@@ -1555,7 +1558,7 @@ function restoreSavedGameInterface(snapshot, initialLocationCode) {
   const hasSavedPendingAccusation = Boolean(snapshot.state.pendingAccusation);
   const targetLocationCode =
     (hasSavedPendingAccusation && savedLocationCode) ||
-    initialLocationCode ||
+    requestedLocation?.code ||
     savedLocationCode ||
     checkpointLocations[0].code;
   const resumeActiveVisit =
