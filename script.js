@@ -29,6 +29,7 @@ const roleDescription = document.querySelector("#role-description");
 const hideRoleButton = document.querySelector("#hide-role-button");
 const firstTurnMessage = document.querySelector("#first-turn-message");
 const announcementSoundToggle = document.querySelector("#announcement-sound-toggle");
+const saveStateWarning = document.querySelector("#save-state-warning");
 const locationScreen = document.querySelector("#location-screen");
 const locationTitle = document.querySelector("#location-title");
 const locationSubtitle = document.querySelector("#location-subtitle");
@@ -114,6 +115,8 @@ const homeButton = document.querySelector("[data-home]");
 
 const MIN_PLAYER_COUNT = 4;
 const MAX_PLAYER_COUNT = 8;
+const SAVED_GAME_KEY = "bullerby-julmysteriet-saved-game";
+const SAVED_GAME_VERSION = 1;
 const PLAYER_COLORS = [
   { id: "red", label: "Julröd" },
   { id: "green", label: "Grangrön" },
@@ -165,6 +168,11 @@ let currentOfferPlayerId = "";
 let currentOfferLocationCode = "";
 let currentPropositionOffers = null;
 let currentTargetProposition = null;
+let pendingChancePropositionId = "";
+let pendingOutfitRevealPlayerId = "";
+let saveGameTimer = null;
+let lastSavedGameSnapshot = "";
+let persistenceErrorShown = false;
 let mailboxMagnifyingGlassReady = false;
 let mailboxMagnifyingGlassClaimed = false;
 const detectiveMailboxMessages = [];
@@ -1096,6 +1104,571 @@ function updateLocationUrl(locationCode) {
   }
 
   window.history.replaceState(null, "", pageUrl);
+}
+
+function showSaveStateWarning(message) {
+  saveStateWarning.textContent = message;
+  saveStateWarning.hidden = false;
+  persistenceErrorShown = true;
+}
+
+function serializeGameStateValue(_key, value) {
+  if (value instanceof Map) {
+    return { $savedGameType: "Map", entries: [...value.entries()] };
+  }
+  if (value instanceof Set) {
+    return { $savedGameType: "Set", values: [...value.values()] };
+  }
+  return value;
+}
+
+function reviveGameStateValue(_key, value) {
+  if (!value || typeof value !== "object") return value;
+  if (value.$savedGameType === "Map" && Array.isArray(value.entries)) {
+    return new Map(value.entries);
+  }
+  if (value.$savedGameType === "Set" && Array.isArray(value.values)) {
+    return new Set(value.values);
+  }
+  return value;
+}
+
+function getSavedGameSnapshot() {
+  const screen = !locationScreen.hidden
+    ? "location"
+    : !roleRevealScreen.hidden
+      ? "roles"
+      : "setup";
+  const result = resultDialog.open
+    ? {
+        message: propositionResult.textContent,
+        title: resultDialogTitle.textContent,
+        isPublic: resultVisibility.dataset.visibility !== "private",
+        requiresGiftReveal: resultGiftRequiresOpening,
+        effect: resultDialog.dataset.effect || "",
+      }
+    : null;
+
+  return {
+    version: SAVED_GAME_VERSION,
+    savedAt: Date.now(),
+    ui: {
+      screen,
+      homeScreen: activeHomeScreen.id,
+      roleStep: !handoffView.hidden
+        ? "handoff"
+        : !roleView.hidden
+          ? "role"
+          : "ready",
+      locationMode:
+        activePlayer && locationPlayerForm.hidden ? "active" : "selection",
+      result,
+      chancePropositionId: pendingChancePropositionId,
+      outfitRevealPlayerId: pendingOutfitRevealPlayerId,
+      targetPropositionId: currentTargetProposition?.id || "",
+      targetMode,
+      targetStepOpen: !propositionTargetStep.hidden,
+      messageFormOpen: !propositionMessageForm.hidden,
+      messageInput: propositionMessageInput.value,
+      propositionViewOpen: !propositionView.hidden,
+      accusationFormOpen: !detectiveAccusationForm.hidden,
+      accusationTargetId: accusationTargetPlayerSelect.value,
+      locationGiftOpen: locationGiftDialog.open,
+      fakeDeathOpen: fakeDeathDialog.open,
+    },
+    state: {
+      nextPlayerNumber,
+      gamePlayers,
+      experimentalMode,
+      currentRevealIndex,
+      roleGiftPool,
+      startingPlayerName,
+      startingPlayerId,
+      activePlayerId: activePlayer?.id || "",
+      currentLocationCode: currentLocation?.code || "",
+      isPlayerRoleVisible,
+      returnToPlayerSelectionAfterReadAloud,
+      hasUsedProposition,
+      propositionsAllowedThisVisit,
+      usedPropositionsThisVisit,
+      usedPropositionIds,
+      previouslyUsedPropositions,
+      propositionShuffleBags,
+      currentVisitBlocked,
+      currentVisitEffectsResolved,
+      currentOfferPlayerId,
+      currentOfferLocationCode,
+      currentPropositionOfferIds:
+        currentPropositionOffers?.map((proposition) => proposition.id) || null,
+      mailboxMagnifyingGlassReady,
+      mailboxMagnifyingGlassClaimed,
+      detectiveMailboxMessages,
+      mailboxChatSabotagePending,
+      mailboxChatDisabledForCurrentVisit,
+      gameEnded,
+      gameEndMessage,
+      detectiveIdentityPendingReveal,
+      pendingAccusation,
+      pendingFakeDeath: pendingFakeDeath
+        ? {
+            playerId: pendingFakeDeath.playerId,
+            locationCode: pendingFakeDeath.locationCode,
+            propositionId: pendingFakeDeath.proposition.id,
+          }
+        : null,
+      suspicionsByTargetId,
+      visitHistory,
+      locationVisitHistory,
+      currentVisitRecord,
+      totalConfirmedLocationVisits,
+      impostorProgressByPlayerId,
+      claimedMagnifyingGlassSources,
+      magnifyingGlassClaimsByHouse,
+      magnifyingGlassCardSeenByPlayer,
+      impostorFootstepEvents,
+      detectiveTripwireSystems,
+      detectiveFootstepWarnings,
+      locationEventLog,
+      nextLocationEventId,
+      activeTraps,
+      activeSnowstorms,
+      activePoisonBottles,
+      pendingCluePresents,
+      pendingCursedPresents,
+      clothingCluesByLocation,
+      nextClueGiftBurned,
+      pendingClueToCollect,
+      impostorNextVisitMessage,
+      currentVisitPoisonLocationCode,
+      mailboxSnowPileBlocksRemaining,
+      mailboxChatBlockedMessage,
+      randomStartingPlayer: randomStartingPlayerToggle.checked,
+    },
+  };
+}
+
+function validateSavedGameSnapshot(snapshot) {
+  if (
+    !snapshot ||
+    snapshot.version !== SAVED_GAME_VERSION ||
+    !snapshot.state ||
+    !snapshot.ui ||
+    !Array.isArray(snapshot.state.gamePlayers)
+  ) {
+    throw new Error("The saved game has an unsupported format.");
+  }
+
+  const { gamePlayers: players } = snapshot.state;
+  if (
+    players.length < MIN_PLAYER_COUNT ||
+    players.length > MAX_PLAYER_COUNT ||
+    players.some(
+      (player) =>
+        !player ||
+        typeof player.id !== "string" ||
+        typeof player.name !== "string" ||
+        !PLAYER_COLORS.some((color) => color.id === player.color) ||
+        !["impostor", "detective", "neighbour"].includes(player.role) ||
+        !Array.isArray(player.clothingClues) ||
+        !(player.knownClothingClueIds instanceof Set),
+    ) ||
+    new Set(players.map((player) => player.id)).size !== players.length
+  ) {
+    throw new Error("The saved game contains invalid player data.");
+  }
+  if (
+    snapshot.state.activePlayerId &&
+    !players.some((player) => player.id === snapshot.state.activePlayerId)
+  ) {
+    throw new Error("The saved game references an unknown active player.");
+  }
+
+  const mapKeys = [
+    "propositionShuffleBags",
+    "suspicionsByTargetId",
+    "visitHistory",
+    "locationVisitHistory",
+    "impostorProgressByPlayerId",
+    "magnifyingGlassClaimsByHouse",
+    "detectiveTripwireSystems",
+    "detectiveFootstepWarnings",
+    "activeTraps",
+    "activeSnowstorms",
+    "pendingCluePresents",
+    "pendingCursedPresents",
+    "clothingCluesByLocation",
+  ];
+  if (mapKeys.some((key) => !(snapshot.state[key] instanceof Map))) {
+    throw new Error("The saved game is missing required game data.");
+  }
+
+  const setKeys = [
+    "usedPropositionIds",
+    "previouslyUsedPropositions",
+    "claimedMagnifyingGlassSources",
+    "magnifyingGlassCardSeenByPlayer",
+    "activePoisonBottles",
+  ];
+  if (setKeys.some((key) => !(snapshot.state[key] instanceof Set))) {
+    throw new Error("The saved game is missing required game data.");
+  }
+}
+
+function readSavedGame() {
+  let serialized;
+  try {
+    serialized = window.localStorage.getItem(SAVED_GAME_KEY);
+  } catch (error) {
+    console.error("Could not read the saved game from this browser.", error);
+    showSaveStateWarning(
+      "Det sparade spelet kunde inte läsas i den här webbläsaren.",
+    );
+    return null;
+  }
+
+  if (!serialized) return null;
+
+  try {
+    const snapshot = JSON.parse(serialized, reviveGameStateValue);
+    validateSavedGameSnapshot(snapshot);
+    lastSavedGameSnapshot = serialized;
+    return snapshot;
+  } catch (error) {
+    console.error("The saved game could not be restored.", error);
+    try {
+      window.localStorage.removeItem(SAVED_GAME_KEY);
+    } catch (removeError) {
+      console.error("Could not remove the invalid saved game.", removeError);
+    }
+    showSaveStateWarning(
+      "Det sparade spelet kunde inte återställas. Starta ett nytt spel.",
+    );
+    return null;
+  }
+}
+
+function saveGameState() {
+  if (!gamePlayers.length) {
+    try {
+      window.localStorage.removeItem(SAVED_GAME_KEY);
+      lastSavedGameSnapshot = "";
+      return;
+    } catch (error) {
+      console.error("Could not clear the saved game from this browser.", error);
+      showSaveStateWarning("Det gamla spelet kunde inte tas bort från webbläsaren.");
+      return;
+    }
+  }
+
+  let serialized;
+  try {
+    serialized = JSON.stringify(getSavedGameSnapshot(), serializeGameStateValue);
+    if (serialized === lastSavedGameSnapshot) return;
+    window.localStorage.setItem(SAVED_GAME_KEY, serialized);
+    lastSavedGameSnapshot = serialized;
+    persistenceErrorShown = false;
+    saveStateWarning.hidden = true;
+    saveStateWarning.textContent = "";
+  } catch (error) {
+    console.error("Could not save the game in this browser.", error);
+    if (!persistenceErrorShown) {
+      showSaveStateWarning(
+        "Spelet kunde inte sparas på den här enheten. Lämna inte sidan innan problemet är löst.",
+      );
+    }
+  }
+}
+
+function scheduleGameStateSave() {
+  if (saveGameTimer !== null) window.clearTimeout(saveGameTimer);
+  saveGameTimer = window.setTimeout(() => {
+    saveGameTimer = null;
+    saveGameState();
+  }, 0);
+}
+
+function restoreSavedGameState(snapshot, locationCode, activePlayerId) {
+  const state = snapshot.state;
+  nextPlayerNumber = state.nextPlayerNumber;
+  gamePlayers = state.gamePlayers;
+  experimentalMode = state.experimentalMode;
+  currentRevealIndex = state.currentRevealIndex;
+  roleGiftPool = state.roleGiftPool;
+  startingPlayerName = state.startingPlayerName;
+  startingPlayerId = state.startingPlayerId;
+  activePlayer = gamePlayers.find((player) => player.id === activePlayerId) || null;
+  currentLocation =
+    checkpointLocations.find((location) => location.code === locationCode) || null;
+  isPlayerRoleVisible = state.isPlayerRoleVisible;
+  returnToPlayerSelectionAfterReadAloud = state.returnToPlayerSelectionAfterReadAloud;
+  hasUsedProposition = state.hasUsedProposition;
+  propositionsAllowedThisVisit = state.propositionsAllowedThisVisit;
+  usedPropositionsThisVisit = state.usedPropositionsThisVisit;
+  usedPropositionIds.clear();
+  state.usedPropositionIds.forEach((id) => usedPropositionIds.add(id));
+  previouslyUsedPropositions.clear();
+  state.previouslyUsedPropositions.forEach((key) => previouslyUsedPropositions.add(key));
+  propositionShuffleBags.clear();
+  state.propositionShuffleBags.forEach((bag, key) =>
+    propositionShuffleBags.set(key, bag),
+  );
+  currentVisitBlocked = state.currentVisitBlocked;
+  currentVisitEffectsResolved = state.currentVisitEffectsResolved;
+  currentOfferPlayerId = state.currentOfferPlayerId;
+  currentOfferLocationCode = state.currentOfferLocationCode;
+  currentPropositionOffers = Array.isArray(state.currentPropositionOfferIds)
+    ? state.currentPropositionOfferIds
+        .map((id) => propositionLibrary.find((proposition) => proposition.id === id))
+        .filter(Boolean)
+    : null;
+  currentTargetProposition = snapshot.ui.targetPropositionId
+    ? propositionLibrary.find(
+        (proposition) => proposition.id === snapshot.ui.targetPropositionId,
+      ) || null
+    : null;
+  targetMode = snapshot.ui.targetMode || "";
+  mailboxMagnifyingGlassReady = state.mailboxMagnifyingGlassReady;
+  mailboxMagnifyingGlassClaimed = state.mailboxMagnifyingGlassClaimed;
+  detectiveMailboxMessages.splice(0, detectiveMailboxMessages.length, ...state.detectiveMailboxMessages);
+  mailboxChatSabotagePending = state.mailboxChatSabotagePending;
+  mailboxChatDisabledForCurrentVisit = state.mailboxChatDisabledForCurrentVisit;
+  gameEnded = state.gameEnded;
+  gameEndMessage = state.gameEndMessage;
+  detectiveIdentityPendingReveal = state.detectiveIdentityPendingReveal;
+  pendingAccusation = state.pendingAccusation;
+  pendingFakeDeath = state.pendingFakeDeath
+    ? {
+        playerId: state.pendingFakeDeath.playerId,
+        locationCode: state.pendingFakeDeath.locationCode,
+        proposition: propositionLibrary.find(
+          (proposition) =>
+            proposition.id === state.pendingFakeDeath.propositionId,
+        ),
+      }
+    : null;
+  suspicionsByTargetId.clear();
+  state.suspicionsByTargetId.forEach((voters, id) =>
+    suspicionsByTargetId.set(id, voters),
+  );
+  visitHistory.clear();
+  state.visitHistory.forEach((visitors, code) => visitHistory.set(code, visitors));
+  locationVisitHistory.clear();
+  state.locationVisitHistory.forEach((visits, code) =>
+    locationVisitHistory.set(code, visits),
+  );
+  currentVisitRecord = state.currentVisitRecord;
+  totalConfirmedLocationVisits = state.totalConfirmedLocationVisits;
+  impostorProgressByPlayerId.clear();
+  state.impostorProgressByPlayerId.forEach((progress, id) =>
+    impostorProgressByPlayerId.set(id, progress),
+  );
+  claimedMagnifyingGlassSources.clear();
+  state.claimedMagnifyingGlassSources.forEach((source) =>
+    claimedMagnifyingGlassSources.add(source),
+  );
+  magnifyingGlassClaimsByHouse.clear();
+  state.magnifyingGlassClaimsByHouse.forEach((claimants, code) =>
+    magnifyingGlassClaimsByHouse.set(code, claimants),
+  );
+  magnifyingGlassCardSeenByPlayer.clear();
+  state.magnifyingGlassCardSeenByPlayer.forEach((key) =>
+    magnifyingGlassCardSeenByPlayer.add(key),
+  );
+  impostorFootstepEvents.splice(0, impostorFootstepEvents.length, ...state.impostorFootstepEvents);
+  detectiveTripwireSystems.clear();
+  state.detectiveTripwireSystems.forEach((system, id) =>
+    detectiveTripwireSystems.set(id, system),
+  );
+  detectiveFootstepWarnings.clear();
+  state.detectiveFootstepWarnings.forEach((warnings, code) =>
+    detectiveFootstepWarnings.set(code, warnings),
+  );
+  locationEventLog.splice(0, locationEventLog.length, ...state.locationEventLog);
+  nextLocationEventId = state.nextLocationEventId;
+  activeTraps.clear();
+  state.activeTraps.forEach((traps, code) => activeTraps.set(code, traps));
+  activeSnowstorms.clear();
+  state.activeSnowstorms.forEach((count, code) => activeSnowstorms.set(code, count));
+  activePoisonBottles.clear();
+  state.activePoisonBottles.forEach((code) => activePoisonBottles.add(code));
+  pendingCluePresents.clear();
+  state.pendingCluePresents.forEach((gift, code) => pendingCluePresents.set(code, gift));
+  pendingCursedPresents.clear();
+  state.pendingCursedPresents.forEach((gift, code) =>
+    pendingCursedPresents.set(code, gift),
+  );
+  clothingCluesByLocation.clear();
+  state.clothingCluesByLocation.forEach((clue, code) =>
+    clothingCluesByLocation.set(code, clue),
+  );
+  nextClueGiftBurned = state.nextClueGiftBurned;
+  pendingClueToCollect = state.pendingClueToCollect;
+  impostorNextVisitMessage = state.impostorNextVisitMessage;
+  currentVisitPoisonLocationCode = state.currentVisitPoisonLocationCode;
+  mailboxSnowPileBlocksRemaining = state.mailboxSnowPileBlocksRemaining;
+  mailboxChatBlockedMessage = state.mailboxChatBlockedMessage;
+  randomStartingPlayerToggle.checked = state.randomStartingPlayer;
+  experimentalModeToggle.checked = experimentalMode;
+  activeHomeScreen =
+    snapshot.ui.homeScreen === roleRevealScreen.id ? roleRevealScreen : setupScreen;
+
+  if (pendingFakeDeath && !pendingFakeDeath.proposition) {
+    throw new Error("The saved game references an unknown proposition.");
+  }
+}
+
+function restorePlayerSetup(snapshot) {
+  const players = snapshot.state.gamePlayers;
+  while (getPlayerRows().length > players.length) {
+    const rows = getPlayerRows();
+    rows[rows.length - 1].remove();
+  }
+  while (getPlayerRows().length < players.length) addPlayerRow();
+  getPlayerRows().forEach((row, index) => {
+    row.querySelector("input").value = players[index].name;
+    row.dataset.playerColor = players[index].color;
+  });
+  refreshPlayerRows();
+  updateStartingPlayerMode();
+  firstPlayerSelect.value = snapshot.state.startingPlayerId;
+}
+
+function restoreSavedGameInterface(snapshot, initialLocationCode) {
+  if (snapshot.ui.screen === "roles") {
+    showScreen(roleRevealScreen);
+    if (snapshot.ui.roleStep === "handoff") {
+      showHandoff();
+    } else if (snapshot.ui.roleStep === "role") {
+      revealCurrentRole();
+    } else {
+      showGameReady();
+    }
+    return;
+  }
+
+  if (snapshot.ui.screen !== "location") {
+    showScreen(activeHomeScreen);
+    return;
+  }
+
+  const savedLocationCode = snapshot.state.currentLocationCode;
+  const hasSavedPendingAccusation = Boolean(snapshot.state.pendingAccusation);
+  const targetLocationCode =
+    (hasSavedPendingAccusation && savedLocationCode) ||
+    initialLocationCode ||
+    savedLocationCode ||
+    checkpointLocations[0].code;
+  const resumeActiveVisit =
+    targetLocationCode === savedLocationCode &&
+    snapshot.ui.locationMode === "active" &&
+    Boolean(snapshot.state.activePlayerId);
+  const savedPendingAccusation = snapshot.state.pendingAccusation;
+  snapshot.state.pendingAccusation = null;
+  pendingAccusation = null;
+  showLocation(targetLocationCode, false);
+  restoreSavedGameState(
+    snapshot,
+    targetLocationCode,
+    resumeActiveVisit ? snapshot.state.activePlayerId : "",
+  );
+  snapshot.state.pendingAccusation = savedPendingAccusation;
+  pendingAccusation = savedPendingAccusation;
+  updateLocationUrl(targetLocationCode);
+
+  if (!resumeActiveVisit) {
+    prepareLocationPlayerSelection();
+    scheduleGameStateSave();
+    return;
+  }
+
+  const returnToSelectionAfterResult = returnToPlayerSelectionAfterReadAloud;
+  returnToPlayerSelectionAfterReadAloud = false;
+  isPlayerRoleVisible = false;
+  restoreActivePlayerPanel(
+    snapshot.ui.propositionViewOpen || snapshot.ui.targetStepOpen,
+  );
+  returnToPlayerSelectionAfterReadAloud = returnToSelectionAfterResult;
+  restoreSavedLocationInteraction(snapshot);
+}
+
+function restoreSavedLocationInteraction(snapshot) {
+  const ui = snapshot.ui;
+  if (ui.chancePropositionId) {
+    pendingChancePropositionId = ui.chancePropositionId;
+    const proposition = propositionLibrary.find(
+      (item) => item.id === ui.chancePropositionId,
+    );
+    if (!proposition) throw new Error("The saved game references an unknown proposition.");
+    showChanceSuspense(proposition);
+    return;
+  }
+
+  if (ui.result) {
+    const result = ui.result;
+    returnToPlayerSelectionAfterReadAloud =
+      snapshot.state.returnToPlayerSelectionAfterReadAloud;
+    if (pendingClueToCollect) {
+      showClueCollectionResult(
+        pendingClueToCollect.clue,
+        result.message,
+        result.title,
+        closePropositionResult,
+        result.effect,
+      );
+    } else {
+      showPropositionResult(
+        result.message,
+        result.isPublic,
+        result.title,
+        () => {
+          if (hasPendingLocationEffects()) {
+            resolveCurrentLocationEffects();
+          } else {
+            restoreActivePlayerPanel();
+          }
+        },
+        result.requiresGiftReveal,
+        result.effect,
+      );
+      if (ui.outfitRevealPlayerId) {
+        renderSavedOutfitReveal(ui.outfitRevealPlayerId);
+      }
+    }
+    if (pendingAccusation) accusationReadButton.hidden = false;
+    return;
+  }
+
+  if (ui.locationGiftOpen && activePlayer && currentLocation) {
+    const gift = getPendingLocationGift(activePlayer, currentLocation);
+    if (gift) showLocationGiftOffer(gift);
+    return;
+  }
+
+  if (pendingFakeDeath && ui.fakeDeathOpen) {
+    fakeDeathDialog.showModal();
+    confirmFakeDeathButton.focus();
+    return;
+  }
+
+  if (ui.targetStepOpen && currentTargetProposition) {
+    showTargetChoices(currentTargetProposition);
+    if (ui.messageFormOpen) {
+      propositionMessageInput.value = ui.messageInput;
+    }
+    return;
+  }
+
+  if (ui.accusationFormOpen && activePlayer?.role === "detective") {
+    detectiveAccusation.hidden = false;
+    beginDetectiveAccusationButton.hidden = true;
+    detectiveAccusationForm.hidden = false;
+    accusationTargetPlayerSelect.value = ui.accusationTargetId;
+    showPropositionsButton.hidden = true;
+    changePlayerButton.hidden = true;
+    return;
+  }
+
+  if (ui.propositionViewOpen) showPropositionChoices();
 }
 
 function getLocationsVisitedByPlayer(playerId) {
@@ -2436,6 +3009,7 @@ function showPropositionResult(
     onClose,
     effect,
   );
+  scheduleGameStateSave();
 }
 
 function updateAnnouncementSoundToggle() {
@@ -2619,6 +3193,7 @@ function showClueCollectionResult(clue, message, title, onClose, effect = "cloth
 function showResolvedProposition(proposition, result, onClose = closePropositionResult) {
   const resolved =
     typeof result === "string" ? { message: result } : result;
+  pendingOutfitRevealPlayerId = resolved.outfitRevealPlayerId || "";
   if (resolved.clothingClue) {
     showClueCollectionResult(
       resolved.clothingClue,
@@ -2640,39 +3215,42 @@ function showResolvedProposition(proposition, result, onClose = closeProposition
     resolved.effect || "",
   );
   if (resolved.outfitRevealPlayerId) {
-    const player = gamePlayers.find(
-      (candidate) => candidate.id === resolved.outfitRevealPlayerId,
-    );
-    if (!player) {
-      throw new Error(`Could not find outfit reveal player ${resolved.outfitRevealPlayerId}.`);
-    }
-    const comparison = document.createElement("section");
-    comparison.className = "outfit-clue-comparison";
-    const heading = document.createElement("h3");
-    heading.textContent = "Dina ledtrådar";
-    comparison.append(heading);
-    if (activePlayer.clothingClues.length) {
-      const clueList = document.createElement("ol");
-      clueList.className = "detective-collection-list";
-      activePlayer.clothingClues.forEach((clue) => {
-        clueList.append(createCollectionClueElement(clue));
-      });
-      comparison.append(clueList);
-    } else {
-      const emptyMessage = document.createElement("p");
-      emptyMessage.textContent = "Du har inga ledtrådar i samlingen ännu.";
-      comparison.append(emptyMessage);
-    }
-    outfitReveal.replaceChildren(
-      createOutfitPreview(player, `Klädsel för ${player.name}`),
-      comparison,
-    );
-    outfitReveal.hidden = false;
+    renderSavedOutfitReveal(resolved.outfitRevealPlayerId);
   }
+}
+
+function renderSavedOutfitReveal(playerId) {
+  const player = gamePlayers.find((candidate) => candidate.id === playerId);
+  if (!player || !activePlayer) {
+    throw new Error(`Could not restore outfit reveal for player ${playerId}.`);
+  }
+  const comparison = document.createElement("section");
+  comparison.className = "outfit-clue-comparison";
+  const heading = document.createElement("h3");
+  heading.textContent = "Dina ledtrådar";
+  comparison.append(heading);
+  if (activePlayer.clothingClues.length) {
+    const clueList = document.createElement("ol");
+    clueList.className = "detective-collection-list";
+    activePlayer.clothingClues.forEach((clue) => {
+      clueList.append(createCollectionClueElement(clue));
+    });
+    comparison.append(clueList);
+  } else {
+    const emptyMessage = document.createElement("p");
+    emptyMessage.textContent = "Du har inga ledtrådar i samlingen ännu.";
+    comparison.append(emptyMessage);
+  }
+  outfitReveal.replaceChildren(
+    createOutfitPreview(player, `Klädsel för ${player.name}`),
+    comparison,
+  );
+  outfitReveal.hidden = false;
 }
 
 function showChanceSuspense(proposition) {
   isChanceRevealPending = true;
+  pendingChancePropositionId = proposition.id;
   resultGiftRequiresOpening = false;
   resultRequiresReadAloud = false;
   resultDialogCloseAction = null;
@@ -2692,6 +3270,7 @@ function showChanceSuspense(proposition) {
   resultDialogCloseButton.disabled = true;
   resultDialog.setAttribute("aria-describedby", "proposition-result");
   if (!resultDialog.open) resultDialog.showModal();
+  scheduleGameStateSave();
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   chanceRevealTimer = window.setTimeout(() => {
@@ -2699,6 +3278,7 @@ function showChanceSuspense(proposition) {
     if (!resultDialog.open || !isChanceRevealPending) return;
 
     isChanceRevealPending = false;
+    pendingChancePropositionId = "";
     const result = proposition.resolve(activePlayer, currentLocation);
     showResolvedProposition(proposition, result);
   }, reduceMotion ? 0 : 1300);
@@ -2739,7 +3319,8 @@ function openResultGift() {
   }, reduceMotion ? 0 : 480);
 }
 
-function restoreActivePlayerPanel() {
+function restoreActivePlayerPanel(keepCurrentOffers = false) {
+  locationPlayerForm.hidden = true;
   if (
     returnToPlayerSelectionAfterReadAloud &&
     !isRunningResultCloseAction &&
@@ -2757,7 +3338,9 @@ function restoreActivePlayerPanel() {
   if (detectiveCollectionDialog.open) detectiveCollectionDialog.close();
   if (detectiveMailboxChatDialog.open) detectiveMailboxChatDialog.close();
   if (impostorObjectiveScreen.open) impostorObjectiveScreen.close();
-  resetPropositionView(hasRemainingPropositionChoices());
+  resetPropositionView(
+    keepCurrentOffers || hasRemainingPropositionChoices(),
+  );
   selectedPlayerConfirmation.hidden = !activePlayer;
   changePlayerButton.hidden = !activePlayer || gameEnded;
   gameEndedNotice.hidden = !gameEnded;
@@ -2794,6 +3377,7 @@ function restoreActivePlayerPanel() {
         : locationTitle;
     focusTarget.focus();
   }
+  scheduleGameStateSave();
 }
 
 function updateActivePlayerDetails() {
@@ -3937,6 +4521,7 @@ function showHandoff() {
   roleView.hidden = true;
   gameReadyView.hidden = true;
   handoffTitle.focus({ preventScroll: true });
+  scheduleGameStateSave();
 }
 
 function openRoleGift(event) {
@@ -3980,6 +4565,7 @@ function revealCurrentRole() {
   handoffView.hidden = true;
   roleView.hidden = false;
   roleTitle.focus({ preventScroll: true });
+  scheduleGameStateSave();
 }
 
 function showGameReady() {
@@ -3991,6 +4577,7 @@ function showGameReady() {
   firstTurnMessage.dataset.playerColor = startingPlayer.color;
   gameReadyView.dataset.playerColor = startingPlayer.color;
   document.querySelector("#ready-title").focus({ preventScroll: true });
+  scheduleGameStateSave();
 }
 
 function hideCurrentRole() {
@@ -5085,6 +5672,8 @@ resultDialog.addEventListener("close", () => {
     chanceRevealTimer = null;
   }
   isChanceRevealPending = false;
+  pendingChancePropositionId = "";
+  pendingOutfitRevealPlayerId = "";
   resultGiftRequiresOpening = false;
   resultRequiresReadAloud = false;
   pendingResultTitle = "";
@@ -5128,6 +5717,7 @@ resultDialog.addEventListener("close", () => {
       showLocationVisitComplete();
     }
   }
+  scheduleGameStateSave();
 });
 locationSwitcher.addEventListener("click", (event) => {
   const homeNavigationButton = event.target.closest("[data-home]");
@@ -5159,8 +5749,41 @@ locationSwitcher.querySelectorAll("button[data-location-code]").forEach((button)
   }
 });
 
+document.addEventListener("click", scheduleGameStateSave);
+document.addEventListener("submit", scheduleGameStateSave);
+window.addEventListener("pagehide", saveGameState);
+
 const initialLocationCode = new URLSearchParams(window.location.search).get("location");
-if (initialLocationCode) {
+const savedGame = readSavedGame();
+if (savedGame) {
+  try {
+    restoreSavedGameState(
+      savedGame,
+      savedGame.state.currentLocationCode,
+      savedGame.state.activePlayerId,
+    );
+    restorePlayerSetup(savedGame);
+    restoreSavedGameInterface(savedGame, initialLocationCode);
+    scheduleGameStateSave();
+  } catch (error) {
+    console.error("Could not initialize the saved game.", error);
+    try {
+      window.localStorage.removeItem(SAVED_GAME_KEY);
+      lastSavedGameSnapshot = "";
+    } catch (removeError) {
+      console.error("Could not clear the saved game after restore failed.", removeError);
+    }
+    gamePlayers = [];
+    activePlayer = null;
+    pendingAccusation = null;
+    pendingFakeDeath = null;
+    showScreen(setupScreen);
+    if (initialLocationCode) showLocation(initialLocationCode, false);
+    showSaveStateWarning(
+      "Spelet kunde inte återställas och har tagits bort. Starta ett nytt spel.",
+    );
+  }
+} else if (initialLocationCode) {
   showLocation(initialLocationCode, false);
 } else if (isLocalPreview) {
   homeButton.setAttribute("aria-current", "page");
