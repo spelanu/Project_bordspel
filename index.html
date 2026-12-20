@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#7e172b">
+    <meta name="description" content="Förbered familjens spel av Bullerby Julmysteriet.">
+    <title>Bullerby Julmysteriet</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <div class="game-shell">
+      <header class="site-header">
+        <a id="home-link" class="brand" href="index.html" aria-label="Till Bullerby Julmysteriets startsida">
+          <span class="brand-icon" aria-hidden="true">
+            <svg class="brand-hat-icon" viewBox="0 0 48 48" focusable="false">
+              <path class="brand-hat-red" d="M10 31c2-9 9-17 21-22 1 9 4 16 10 21l-31 1Z"/>
+              <path class="brand-hat-trim" d="M8 31c0-2 2-4 5-4l26-1c3 0 5 2 5 5s-2 5-5 5H13c-3 0-5-2-5-5Z"/>
+              <circle class="brand-hat-pom" cx="32" cy="8" r="5"/>
+            </svg>
+          </span>
+          <span class="brand-name">Bullerby Julmysteriet</span>
+        </a>
+        <button id="announcement-sound-toggle" class="announcement-sound-toggle" type="button" aria-label="Stäng av ljud för uppläsning" aria-pressed="true">
+          <span aria-hidden="true">♪</span>
+          <span class="announcement-sound-label">Ljud på</span>
+        </button>
+      </header>
+      <div id="active-player-status" class="active-player-status" role="status" hidden>
+        <span id="active-player-status-name" class="active-player-status-name"></span>
+        <div class="selected-player-role-row">
+          <span id="selected-player-role-icon" class="role-status-icon" aria-hidden="true" hidden></span>
+          <p id="selected-player-role" class="selected-player-role"></p>
+          <button id="toggle-role-visibility" class="role-visibility-button" type="button" aria-label="Dölj roll" aria-pressed="true" hidden>
+            <span aria-hidden="true">◉</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="background-decor" aria-hidden="true">
+        <span class="background-tree tree-left"></span>
+        <span class="background-tree tree-right"></span>
+        <span class="background-tree tree-low-left"></span>
+        <span class="background-tree tree-low-right"></span>
+        <span class="background-sleigh background-sleigh-near"></span>
+        <span class="background-sleigh background-sleigh-far"></span>
+      </div>
+
+      <main class="main-content">
+        <section id="home-screen" class="home-screen">
+          <section id="setup-screen" aria-labelledby="page-title">
+            <form id="setup-form" class="setup-card" novalidate autocomplete="off">
+              <div class="card-heading">
+                <div>
+                  <h1 id="page-title">Vilka spelar?</h1>
+                </div>
+                <span id="player-count" class="player-count" aria-live="polite">4 / 8</span>
+              </div>
+
+              <div id="player-list" class="player-list" aria-label="Spelarnamn">
+                <div class="player-row" data-player-row>
+                  <span class="player-number" aria-hidden="true">1</span>
+                  <div class="player-entry">
+                    <label class="visually-hidden" for="player-name-1">Spelare 1</label>
+                    <input id="player-name-1" name="players" type="text" maxlength="24" autocomplete="off" placeholder="Namn">
+                  </div>
+                  <div class="player-color-picker">
+                    <button class="player-color-button" type="button" aria-label="Välj färg för Spelare 1" aria-controls="player-color-options-1" aria-expanded="false"><span class="player-color-swatch" aria-hidden="true"></span></button>
+                    <div id="player-color-options-1" class="player-color-options" role="group" aria-label="Färger för Spelare 1" hidden></div>
+                  </div>
+                </div>
+                <div class="player-row" data-player-row>
+                  <span class="player-number" aria-hidden="true">2</span>
+                  <div class="player-entry">
+                    <label class="visually-hidden" for="player-name-2">Spelare 2</label>
+                    <input id="player-name-2" name="players" type="text" maxlength="24" autocomplete="off" placeholder="Namn">
+                  </div>
+                  <div class="player-color-picker">
+                    <button class="player-color-button" type="button" aria-label="Välj färg för Spelare 2" aria-controls="player-color-options-2" aria-expanded="false"><span class="player-color-swatch" aria-hidden="true"></span></button>
+                    <div id="player-color-options-2" class="player-color-options" role="group" aria-label="Färger för Spelare 2" hidden></div>
+                  </div>
+                </div>
+                <div class="player-row" data-player-row>
+                  <span class="player-number" aria-hidden="true">3</span>
+                  <div class="player-entry">
+                    <label class="visually-hidden" for="player-name-3">Spelare 3</label>
+                    <input id="player-name-3" name="players" type="text" maxlength="24" autocomplete="off" placeholder="Namn">
+                  </div>
+                  <div class="player-color-picker">
+                    <button class="player-color-button" type="button" aria-label="Välj färg för Spelare 3" aria-controls="player-color-options-3" aria-expanded="false"><span class="player-color-swatch" aria-hidden="true"></span></button>
+                    <div id="player-color-options-3" class="player-color-options" role="group" aria-label="Färger för Spelare 3" hidden></div>
+                  </div>
+                </div>
+                <div class="player-row" data-player-row>
+                  <span class="player-number" aria-hidden="true">4</span>
+                  <div class="player-entry">
+                    <label class="visually-hidden" for="player-name-4">Spelare 4</label>
+                    <input id="player-name-4" name="players" type="text" maxlength="24" autocomplete="off" placeholder="Namn">
+                  </div>
+                  <div class="player-color-picker">
+                    <button class="player-color-button" type="button" aria-label="Välj färg för Spelare 4" aria-controls="player-color-options-4" aria-expanded="false"><span class="player-color-swatch" aria-hidden="true"></span></button>
+                    <div id="player-color-options-4" class="player-color-options" role="group" aria-label="Färger för Spelare 4" hidden></div>
+                  </div>
+                </div>
+              </div>
+              <p class="player-color-note">Välj en egen färg. Varje spelare får en unik färg.</p>
+
+              <button id="add-player" class="add-player-button" type="button">
+                <span aria-hidden="true">＋</span> Lägg till spelare
+              </button>
+
+              <section class="settings-card">
+                <label class="setting-switch">
+                  <input id="random-starting-player" class="setting-switch-input" type="checkbox">
+                  <span class="setting-switch-track" aria-hidden="true"></span>
+                  <span class="setting-switch-copy">
+                    <strong>Slumpmässig startspelare</strong>
+                    <span>På: slumpas. Av: välj vem som är yngst.</span>
+                  </span>
+                </label>
+                <div class="single-impostor-setting">
+                  <strong>En Impostor</strong>
+                  <p>En spelare utses i hemlighet till Impostor.</p>
+                </div>
+                <div id="youngest-player-settings">
+                  <label class="select-label youngest-player-label" for="first-player">Välj den yngsta spelaren</label>
+                  <select id="first-player" name="first-player" aria-label="Välj vem som är yngst" required>
+                    <option value="">Välj en spelare</option>
+                  </select>
+                </div>
+                <div class="experimental-setting">
+                  <label class="setting-switch">
+                    <input id="experimental-mode" class="setting-switch-input" type="checkbox">
+                    <span class="setting-switch-track" aria-hidden="true"></span>
+                    <span class="setting-switch-copy">
+                      <strong>Experimentellt</strong>
+                      <span>Aktiverar Källaren, Balkongen, Tomtens släde, Övervakningskamerorna och Husdjuren.</span>
+                    </span>
+                  </label>
+                </div>
+              </section>
+
+              <button class="start-button" type="submit">
+                <span>Starta spelet</span>
+              </button>
+              <p id="setup-feedback" class="setup-feedback" role="status" aria-live="polite" hidden></p>
+            </form>
+          </section>
+
+          <section id="role-reveal-screen" class="role-reveal-screen" aria-live="polite" hidden>
+            <section id="handoff-view" class="reveal-card" aria-labelledby="handoff-title">
+              <p id="handoff-progress" class="reveal-progress">1 / 4</p>
+              <h1 id="handoff-title" tabindex="-1">Lämna över till <span id="handoff-player"></span></h1>
+              <p id="role-gift-instruction" class="reveal-copy">När du är ensam, välj en present under granen.</p>
+              <div class="role-gift-tree" aria-hidden="true">
+                <span class="role-gift-tree-star"></span>
+                <span class="role-gift-tree-tier"></span>
+                <span class="role-gift-tree-tier"></span>
+                <span class="role-gift-tree-tier"></span>
+              </div>
+              <div id="role-gift-choices" class="role-gift-choices" role="group" aria-label="Välj en present"></div>
+            </section>
+
+            <section id="role-view" class="reveal-card role-card" aria-labelledby="role-title" hidden>
+              <p id="role-progress" class="reveal-progress">1 / 4</p>
+              <p id="role-player-banner" class="role-player-banner"></p>
+              <div id="role-art" class="role-mark" data-role="neighbour" aria-hidden="true">
+                <svg id="role-mark" viewBox="0 0 64 64" focusable="false"></svg>
+              </div>
+              <h1 id="role-title" tabindex="-1"></h1>
+              <p id="role-description" class="reveal-copy"></p>
+              <section id="role-outfit" class="role-outfit" aria-label="Din tilldelade vinterklädsel">
+                <h2>Din klädsel</h2>
+                <p>Det här är kläderna du har på dig i spelet.</p>
+                <div id="role-outfit-visual"></div>
+              </section>
+              <button id="hide-role-button" class="start-button reveal-button" type="button">
+                <span>Dölj min roll</span>
+              </button>
+            </section>
+
+            <section id="game-ready-view" class="reveal-card ready-card" aria-labelledby="ready-title" hidden>
+              <h1 id="ready-title" tabindex="-1">Vem börjar?</h1>
+              <p id="first-turn-message" class="reveal-copy"></p>
+              <p class="start-location-note">Alla börjar vid Torget. När ni är redo kan ni stänga webbplatsen och börja spela.</p>
+              <button id="new-game-button" class="new-game-button" type="button">Nytt spel</button>
+            </section>
+          </section>
+        </section>
+
+        <section id="location-screen" class="location-screen" aria-labelledby="location-title" hidden>
+          <div class="location-card">
+            <button id="change-player-button" class="location-back-button" type="button" aria-label="Välj en annan spelare" title="Välj en annan spelare" hidden>
+              <span aria-hidden="true">←</span>
+            </button>
+            <div id="location-illustration" class="location-illustration" aria-hidden="true"></div>
+            <p id="location-subtitle" class="location-subtitle"></p>
+            <h1 id="location-title" tabindex="-1"></h1>
+            <form id="location-player-form" class="location-player-form" hidden>
+              <fieldset class="player-choice-fieldset">
+                <legend>Vem är du?</legend>
+                <div id="active-player-list" class="player-choice-list"></div>
+              </fieldset>
+              <button id="continue-as-player" class="start-button" type="submit" disabled>Fortsätt</button>
+              <p id="location-feedback" class="setup-feedback" role="status" aria-live="polite" hidden></p>
+            </form>
+            <p id="location-visit-complete" class="location-visit-complete" role="status" hidden>Du är klar här. Du kan nu stänga webbplatsen och fortsätta spelet.</p>
+            <p id="location-no-game" class="location-no-game" hidden>Starta ett spel först.</p>
+            <p id="game-ended-notice" class="game-ended-notice" role="status" hidden>Spelet är slut.</p>
+            <div id="selected-player-confirmation" class="selected-player-confirmation" role="status" hidden>
+              <div id="detective-accusation" class="detective-accusation" hidden>
+                <p>Du kan anklaga en spelare här.</p>
+                <button id="begin-detective-accusation" class="start-button" type="button">Anklaga en spelare</button>
+                <form id="detective-accusation-form" class="detective-accusation-form" hidden novalidate>
+                  <label for="accusation-target-player">Vem anklagar du?</label>
+                  <select id="accusation-target-player">
+                    <option value="">Välj en spelare</option>
+                  </select>
+                  <p id="detective-accusation-feedback" class="setup-feedback" role="status" aria-live="polite" hidden></p>
+                  <button class="start-button" type="submit">Visa anklagelsen</button>
+                  <button id="cancel-detective-accusation" class="new-game-button" type="button">Avbryt</button>
+                </form>
+              </div>
+              <button id="show-propositions-button" class="start-button" type="button">Visa förslag</button>
+            </div>
+            <section id="proposition-view" class="proposition-view" aria-labelledby="proposition-title" hidden>
+              <h2 id="proposition-title">Välj ett förslag</h2>
+              <p id="proposition-note" class="proposition-note"></p>
+              <div id="proposition-list" class="proposition-list"></div>
+              <section id="proposition-target-step" class="proposition-target-step" aria-labelledby="proposition-title" hidden>
+                <div id="proposition-target-list" class="proposition-target-list"></div>
+                <form id="proposition-message-form" class="proposition-message-form" hidden>
+                  <label for="proposition-message-input">Hemligt meddelande till Impostorn</label>
+                  <textarea id="proposition-message-input" maxlength="160" rows="3"></textarea>
+                  <div id="mailbox-chat-compose" class="mailbox-chat-compose" hidden>
+                    <label for="chat-suspect-player">Välj en spelare att misstänka</label>
+                    <select id="chat-suspect-player">
+                      <option value="">Välj en spelare</option>
+                    </select>
+                    <button class="start-button" type="button" data-chat-action="suspect">Skicka misstanke</button>
+                    <button class="new-game-button" type="button" data-chat-action="share-clue">Dela en slumpmässig ledtråd</button>
+                  </div>
+                  <p id="proposition-message-feedback" class="setup-feedback" role="status" aria-live="polite" hidden></p>
+                  <button id="send-private-message" class="start-button" type="submit">Skicka meddelandet</button>
+                </form>
+                <button id="cancel-target-choice" class="new-game-button" type="button">Avbryt</button>
+              </section>
+            </section>
+          </div>
+          <nav id="location-tools" class="location-tools" aria-label="Dina privata verktyg" hidden>
+            <button id="open-detective-chat" class="location-tool-button" type="button" hidden>
+              <span aria-hidden="true">☏</span> Gruppchatt
+            </button>
+            <button id="open-detective-collection" class="location-tool-button" type="button" hidden>
+              <span aria-hidden="true">✦</span> Min samling
+            </button>
+            <button id="show-impostor-objective" class="location-tool-button" type="button" hidden>
+              <span aria-hidden="true">⌖</span> Visa uppdrag
+            </button>
+          </nav>
+        </section>
+
+        <dialog id="detective-collection-dialog" class="tool-dialog" aria-labelledby="detective-collection-title">
+          <section id="detective-collection" class="detective-collection" aria-labelledby="detective-collection-title" hidden>
+            <h2 id="detective-collection-title">
+              <span class="collection-title-icon" aria-hidden="true">✦</span>
+              Min samling
+              <span class="collection-private-label">Hemligt</span>
+            </h2>
+            <p id="detective-collection-empty" class="detective-collection-empty">Ledtrådar du hittar eller får av andra Detektiver samlas här.</p>
+            <ol id="detective-collection-list" class="detective-collection-list"></ol>
+          </section>
+          <button class="tool-dialog-close" type="button" data-close-tool-dialog>Stäng</button>
+        </dialog>
+
+        <dialog id="detective-mailbox-chat-dialog" class="tool-dialog" aria-labelledby="detective-mailbox-chat-title">
+          <section id="detective-mailbox-chat" class="detective-mailbox-chat" aria-labelledby="detective-mailbox-chat-title" hidden>
+            <h2 id="detective-mailbox-chat-title">Detektivernas gruppchatt</h2>
+            <p>Chatten är anonym. Skicka en misstanke eller dela en slumpmässig ledtråd från samlingen. Ett meddelande per besök.</p>
+            <ol id="detective-mailbox-messages" class="detective-mailbox-messages"></ol>
+          </section>
+          <p id="detective-mailbox-chat-blocked" class="detective-mailbox-chat-blocked" hidden></p>
+          <button class="tool-dialog-close" type="button" data-close-tool-dialog>Stäng</button>
+        </dialog>
+
+        <dialog id="impostor-objective-screen" class="tool-dialog impostor-objective-screen" aria-labelledby="impostor-objective-title">
+          <h2 id="impostor-objective-title" tabindex="-1">Ditt uppdrag</h2>
+          <p id="impostor-objective-prompt"></p>
+          <ul id="impostor-objective-list" class="impostor-objective-list"></ul>
+          <button id="hide-impostor-objective" class="tool-dialog-close" type="button">Stäng</button>
+        </dialog>
+
+        <dialog id="location-gift-dialog" class="gift-overlay" aria-labelledby="location-gift-title" aria-describedby="location-gift-copy">
+          <div class="gift-overlay-content">
+            <span id="location-gift-illustration" class="gift-overlay-illustration" aria-hidden="true"></span>
+            <h2 id="location-gift-title">En present väntar</h2>
+            <p id="location-gift-copy">En present väntar här. Innehållet är okänt.</p>
+            <div class="gift-overlay-actions">
+              <button id="open-location-gift" class="gift-choice-button gift-choice-accept" type="button">
+                <span>Ta emot presenten</span>
+              </button>
+              <button id="pass-location-gift" class="gift-choice-button gift-choice-pass" type="button">
+                <span>Passa vidare</span>
+              </button>
+              <button id="discard-location-gift" class="gift-choice-button gift-choice-pass" type="button" hidden>
+                <span>Kasta bort presenten</span>
+              </button>
+            </div>
+          </div>
+        </dialog>
+      </main>
+
+      <dialog id="result-dialog" class="result-dialog" aria-labelledby="result-dialog-title" aria-describedby="result-gift-copy">
+        <div id="result-effect-art" class="result-effect-art" aria-hidden="true" hidden></div>
+        <div id="outfit-reveal" class="outfit-reveal" hidden></div>
+        <h2 id="result-dialog-title"></h2>
+        <div id="result-gift" class="result-gift" hidden>
+          <p id="result-gift-copy">En hemlig present väntar. Öppna den för att läsa meddelandet.</p>
+          <button id="open-result-gift" class="gift-button" type="button" aria-controls="result-dialog-content" aria-expanded="false">
+            <span class="gift-illustration" aria-hidden="true"><span class="gift-bow"></span></span>
+            <span>Öppna presenten</span>
+          </button>
+        </div>
+        <div id="result-dialog-content" hidden>
+          <div id="result-visibility" class="result-visibility" data-visibility="private">
+            <span class="result-visibility-icon" aria-hidden="true">
+              <svg class="result-public-icon" viewBox="0 0 24 24" focusable="false">
+                <path d="M4 10v4h4l5 4V6l-5 4H4Z"/>
+                <path d="M16 9a5 5 0 0 1 0 6M18 6a9 9 0 0 1 0 12"/>
+              </svg>
+              <svg class="result-private-icon" viewBox="0 0 24 24" focusable="false">
+                <rect x="5" y="10" width="14" height="11" rx="2"/>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>
+              </svg>
+            </span>
+            <span id="result-visibility-copy">Hemlig information – läs inte upp</span>
+          </div>
+          <p id="proposition-result" class="proposition-result" role="status" aria-live="polite"></p>
+          <button id="add-clue-to-collection" class="start-button" type="button" hidden>Lägg till i samlingen</button>
+          <button id="accusation-read-button" class="start-button" type="button" hidden>Läs upp anklagelsen för de andra</button>
+          <button id="result-dialog-close" class="start-button" type="button">Stäng</button>
+        </div>
+      </dialog>
+
+      <dialog id="fake-death-dialog" class="result-dialog fake-death-dialog" aria-labelledby="fake-death-title">
+        <h2 id="fake-death-title">Fejka din död?</h2>
+        <p>De andra spelarna kommer att tro att du har dött av en fälla eller förgiftning. Du måste flytta din pjäs till Torget, ta bort de två senaste platserna från ditt uppdrag och ta bort alla dina Power Coins från spelet.</p>
+        <p>Det här kan inte ångras. Vill du fortsätta?</p>
+        <button id="confirm-fake-death" class="start-button" type="button">Ja, fejka min död</button>
+        <button id="cancel-fake-death" class="new-game-button" type="button">Avbryt</button>
+      </dialog>
+
+      <nav id="location-switcher" class="location-switcher" aria-label="Växla mellan hem och platser" hidden>
+        <button type="button" data-home aria-label="Hem">Hem</button>
+        <button type="button" data-location-code="4821" aria-label="Blå huset">Blå</button>
+        <button type="button" data-location-code="7153" aria-label="Gula huset S&amp;F">Gul S&amp;F</button>
+        <button type="button" data-location-code="2964" aria-label="Gröna huset">Grön</button>
+        <button type="button" data-location-code="8347" aria-label="Gula huset C&amp;J">Gul C&amp;J</button>
+        <button type="button" data-location-code="3605" aria-label="Torget">Torget</button>
+        <button type="button" data-location-code="9272" aria-label="Brevlådor">Brevlådor</button>
+      </nav>
+    </div>
+    <div class="snowfall-overlay" aria-hidden="true"></div>
+  </body>
+</html>

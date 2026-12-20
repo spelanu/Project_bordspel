@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 1200" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="winter-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e6f1f7"/>
+      <stop offset=".58" stop-color="#f3f8fa"/>
+      <stop offset="1" stop-color="#dceaf0"/>
+    </linearGradient>
+    <g id="fir">
+      <path d="M20 0 3 26h10L0 43h10L-2 62h18v13h8V62h18L30 43h10L28 26h10Z" fill="#527b6b"/>
+      <path d="M13 30h14M9 48h23" fill="none" stroke="#d7e8e4" stroke-linecap="round" stroke-width="2" opacity=".8"/>
+      <path d="M17 75h7v10h-7z" fill="#78634c"/>
+    </g>
+  </defs>
+  <rect width="440" height="1200" fill="url(#winter-sky)"/>
+  <circle cx="351" cy="112" r="44" fill="#fffdf3" opacity=".5"/>
+  <circle cx="351" cy="112" r="27" fill="#fffdf3" opacity=".48"/>
+  <path d="M0 362c59-68 100-89 149-56 39 26 55 31 90-7 49-54 91-50 201 34v284H0Z" fill="#d2e3e9" opacity=".62"/>
+  <path d="M0 469c54-72 105-83 160-40 44 34 79 25 111-16 46-59 94-47 169 10v243H0Z" fill="#bed5dc" opacity=".42"/>
+  <g opacity=".22">
+    <use href="#fir" transform="translate(-8 370) scale(1.25)"/>
+    <use href="#fir" transform="translate(35 407) scale(.82)"/>
+    <use href="#fir" transform="translate(383 352) scale(1.22)"/>
+    <use href="#fir" transform="translate(414 422) scale(.78)"/>
+    <use href="#fir" transform="translate(83 487) scale(.62)"/>
+    <use href="#fir" transform="translate(325 462) scale(.7)"/>
+  </g>
+  <path d="M0 662c73-46 127-60 191-42 61 17 99 30 142 86 34 44 66 59 107 54v440H0Z" fill="#f8fcfd"/>
+  <path d="M0 789c71-51 136-46 209-12 69 32 130 56 231 106v305H0Z" fill="#eaf4f7"/>
+  <path d="M0 957c78-46 151-47 218-10 72 40 136 30 222-31v284H0Z" fill="#f9fcfd"/>
+  <path d="M0 699c89-34 165-28 231 3 57 27 121 20 209-27" fill="none" stroke="#d2e5eb" stroke-linecap="round" stroke-width="5" opacity=".58"/>
+  <path d="M0 853c84-31 147-21 207 8 66 32 133 25 233-30" fill="none" stroke="#d5e7ec" stroke-linecap="round" stroke-width="4" opacity=".5"/>
+  <g opacity=".5">
+    <use href="#fir" transform="translate(8 742) scale(.86)"/>
+    <use href="#fir" transform="translate(383 700) scale(1.08)"/>
+    <use href="#fir" transform="translate(416 807) scale(.7)"/>
+    <use href="#fir" transform="translate(-9 899) scale(.72)"/>
+    <use href="#fir" transform="translate(371 975) scale(.92)"/>
+    <use href="#fir" transform="translate(24 1070) scale(.62)"/>
+  </g>
+  <path d="M169 682c58 19 95 35 143 60" fill="none" stroke="#c6dce4" stroke-dasharray="2 13" stroke-linecap="round" stroke-width="5" opacity=".7"/>
+  <path d="M149 735c64 18 115 38 157 65" fill="none" stroke="#fff" stroke-dasharray="2 15" stroke-linecap="round" stroke-width="3" opacity=".9"/>
+  <g fill="#fff" opacity=".74">
+    <circle cx="62" cy="170" r="2"/>
+    <circle cx="152" cy="237" r="1.7"/>
+    <circle cx="297" cy="203" r="1.5"/>
+    <circle cx="389" cy="279" r="2"/>
+    <circle cx="83" cy="321" r="1.5"/>
+    <circle cx="243" cy="317" r="1.8"/>
+  </g>
+</svg>
