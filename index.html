@@ -22,10 +22,13 @@
           </span>
           <span class="brand-name">Bullerby Julmysteriet</span>
         </a>
-        <button id="announcement-sound-toggle" class="announcement-sound-toggle" type="button" aria-label="Stäng av ljud för uppläsning" aria-pressed="true">
-          <span aria-hidden="true">♪</span>
-          <span class="announcement-sound-label">Ljud på</span>
-        </button>
+        <div class="header-actions">
+          <button id="end-game-button" class="end-game-button" type="button" hidden>Avsluta spel</button>
+          <button id="announcement-sound-toggle" class="announcement-sound-toggle" type="button" aria-label="Stäng av ljud för uppläsning" aria-pressed="true">
+            <span aria-hidden="true">♪</span>
+            <span class="announcement-sound-label">Ljud på</span>
+          </button>
+        </div>
       </header>
       <p id="save-state-warning" class="setup-feedback setup-feedback-error" role="status" hidden></p>
       <div id="active-player-status" class="active-player-status" role="status" hidden>

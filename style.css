@@ -77,7 +77,17 @@ button {
   box-shadow: inset 0 -3px 0 #e4ba70, 0 4px 14px rgba(62, 16, 29, 0.18);
 }
 
-.announcement-sound-toggle {
+.header-actions {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.announcement-sound-toggle,
+.end-game-button {
   position: relative;
   z-index: 1;
   display: inline-flex;
@@ -96,12 +106,27 @@ button {
   white-space: nowrap;
 }
 
+.end-game-button {
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 0.7rem;
+  color: white;
+  background: rgba(75, 12, 27, 0.42);
+  font-size: 0.75rem;
+  font-weight: 850;
+}
+
 .announcement-sound-toggle:hover,
-.announcement-sound-toggle[aria-pressed="false"] {
+.announcement-sound-toggle[aria-pressed="false"],
+.end-game-button:hover {
   background: rgba(255, 255, 255, 0.22);
 }
 
 .announcement-sound-toggle:focus-visible {
+  outline: 3px solid #ffe79a;
+  outline-offset: 2px;
+}
+
+.end-game-button:focus-visible {
   outline: 3px solid #ffe79a;
   outline-offset: 2px;
 }
@@ -3396,6 +3421,15 @@ button {
 
   .announcement-sound-toggle {
     gap: 0.25rem;
+    padding-inline: 0.4rem;
+    font-size: 0.68rem;
+  }
+
+  .header-actions {
+    gap: 0.25rem;
+  }
+
+  .end-game-button {
     padding-inline: 0.4rem;
     font-size: 0.68rem;
   }

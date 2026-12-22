@@ -29,6 +29,8 @@ const roleDescription = document.querySelector("#role-description");
 const hideRoleButton = document.querySelector("#hide-role-button");
 const firstTurnMessage = document.querySelector("#first-turn-message");
 const announcementSoundToggle = document.querySelector("#announcement-sound-toggle");
+const endGameButton = document.querySelector("#end-game-button");
+const newGameButton = document.querySelector("#new-game-button");
 const saveStateWarning = document.querySelector("#save-state-warning");
 const locationScreen = document.querySelector("#location-screen");
 const locationTitle = document.querySelector("#location-title");
@@ -1348,6 +1350,7 @@ function readSavedGame() {
 }
 
 function saveGameState() {
+  updateEndGameButtonVisibility();
   if (!gamePlayers.length) {
     try {
       window.localStorage.removeItem(SAVED_GAME_KEY);
@@ -1377,6 +1380,10 @@ function saveGameState() {
       );
     }
   }
+}
+
+function updateEndGameButtonVisibility() {
+  endGameButton.hidden = gamePlayers.length === 0;
 }
 
 function scheduleGameStateSave() {
@@ -1537,20 +1544,13 @@ function restoreSavedGameInterface(snapshot, initialLocationCode) {
   const requestedLocation = checkpointLocations.find(
     ({ code }) => code === initialLocationCode,
   );
-  if (snapshot.ui.screen === "roles" && !requestedLocation) {
+  if (!requestedLocation) {
     showScreen(roleRevealScreen);
-    if (snapshot.ui.roleStep === "handoff") {
-      showHandoff();
-    } else if (snapshot.ui.roleStep === "role") {
-      revealCurrentRole();
-    } else {
-      showGameReady();
-    }
-    return;
-  }
-
-  if (snapshot.ui.screen !== "location" && !requestedLocation) {
-    showScreen(activeHomeScreen);
+    activePlayer = null;
+    isPlayerRoleVisible = false;
+    returnToPlayerSelectionAfterReadAloud = false;
+    activePlayerStatus.hidden = true;
+    showGameReady();
     return;
   }
 
@@ -1561,117 +1561,19 @@ function restoreSavedGameInterface(snapshot, initialLocationCode) {
     requestedLocation?.code ||
     savedLocationCode ||
     checkpointLocations[0].code;
-  const resumeActiveVisit =
-    targetLocationCode === savedLocationCode &&
-    snapshot.ui.locationMode === "active" &&
-    Boolean(snapshot.state.activePlayerId);
   const savedPendingAccusation = snapshot.state.pendingAccusation;
   snapshot.state.pendingAccusation = null;
   pendingAccusation = null;
   showLocation(targetLocationCode, false);
-  restoreSavedGameState(
-    snapshot,
-    targetLocationCode,
-    resumeActiveVisit ? snapshot.state.activePlayerId : "",
-  );
+  restoreSavedGameState(snapshot, targetLocationCode, "");
   snapshot.state.pendingAccusation = savedPendingAccusation;
   pendingAccusation = savedPendingAccusation;
   updateLocationUrl(targetLocationCode);
 
-  if (!resumeActiveVisit) {
-    prepareLocationPlayerSelection();
-    scheduleGameStateSave();
-    return;
-  }
-
-  const returnToSelectionAfterResult = returnToPlayerSelectionAfterReadAloud;
   returnToPlayerSelectionAfterReadAloud = false;
-  isPlayerRoleVisible = false;
-  restoreActivePlayerPanel(
-    snapshot.ui.propositionViewOpen || snapshot.ui.targetStepOpen,
-  );
-  returnToPlayerSelectionAfterReadAloud = returnToSelectionAfterResult;
-  restoreSavedLocationInteraction(snapshot);
-}
-
-function restoreSavedLocationInteraction(snapshot) {
-  const ui = snapshot.ui;
-  if (ui.chancePropositionId) {
-    pendingChancePropositionId = ui.chancePropositionId;
-    const proposition = propositionLibrary.find(
-      (item) => item.id === ui.chancePropositionId,
-    );
-    if (!proposition) throw new Error("The saved game references an unknown proposition.");
-    showChanceSuspense(proposition);
-    return;
-  }
-
-  if (ui.result) {
-    const result = ui.result;
-    returnToPlayerSelectionAfterReadAloud =
-      snapshot.state.returnToPlayerSelectionAfterReadAloud;
-    if (pendingClueToCollect) {
-      showClueCollectionResult(
-        pendingClueToCollect.clue,
-        result.message,
-        result.title,
-        closePropositionResult,
-        result.effect,
-      );
-    } else {
-      showPropositionResult(
-        result.message,
-        result.isPublic,
-        result.title,
-        () => {
-          if (hasPendingLocationEffects()) {
-            resolveCurrentLocationEffects();
-          } else {
-            restoreActivePlayerPanel();
-          }
-        },
-        result.requiresGiftReveal,
-        result.effect,
-      );
-      if (ui.outfitRevealPlayerId) {
-        renderSavedOutfitReveal(ui.outfitRevealPlayerId);
-      }
-    }
-    if (pendingAccusation) accusationReadButton.hidden = false;
-    return;
-  }
-
-  if (ui.locationGiftOpen && activePlayer && currentLocation) {
-    const gift = getPendingLocationGift(activePlayer, currentLocation);
-    if (gift) showLocationGiftOffer(gift);
-    return;
-  }
-
-  if (pendingFakeDeath && ui.fakeDeathOpen) {
-    fakeDeathDialog.showModal();
-    confirmFakeDeathButton.focus();
-    return;
-  }
-
-  if (ui.targetStepOpen && currentTargetProposition) {
-    showTargetChoices(currentTargetProposition);
-    if (ui.messageFormOpen) {
-      propositionMessageInput.value = ui.messageInput;
-    }
-    return;
-  }
-
-  if (ui.accusationFormOpen && activePlayer?.role === "detective") {
-    detectiveAccusation.hidden = false;
-    beginDetectiveAccusationButton.hidden = true;
-    detectiveAccusationForm.hidden = false;
-    accusationTargetPlayerSelect.value = ui.accusationTargetId;
-    showPropositionsButton.hidden = true;
-    changePlayerButton.hidden = true;
-    return;
-  }
-
-  if (ui.propositionViewOpen) showPropositionChoices();
+  pendingClueToCollect = null;
+  prepareLocationPlayerSelection();
+  scheduleGameStateSave();
 }
 
 function getLocationsVisitedByPlayer(playerId) {
@@ -4583,6 +4485,16 @@ function showGameReady() {
   scheduleGameStateSave();
 }
 
+function openInitialLocation(locationCode) {
+  if (locationCode === "3605" && !gamePlayers.length) {
+    showScreen(setupScreen);
+    updateLocationUrl("");
+    homeButton.setAttribute("aria-current", "page");
+    return;
+  }
+  showLocation(locationCode, false);
+}
+
 function hideCurrentRole() {
   roleView.hidden = true;
   roleTitle.textContent = "";
@@ -4745,6 +4657,7 @@ setupForm.addEventListener("submit", (event) => {
   returnToPlayerSelectionAfterReadAloud = false;
   isPlayerRoleVisible = true;
   gamePlayers = createGamePlayers();
+  updateEndGameButtonVisibility();
   const impostor = gamePlayers.find((player) => player.role === "impostor");
   if (!impostor) throw new Error("The new game has no assigned Impostor.");
   impostorProgressByPlayerId.set(impostor.id, {
@@ -4791,8 +4704,11 @@ announcementSoundToggle.addEventListener("click", () => {
 });
 roleGiftChoices.addEventListener("click", openRoleGift);
 hideRoleButton.addEventListener("click", hideCurrentRole);
-document.querySelector("#new-game-button").addEventListener("click", () => {
+newGameButton.addEventListener("click", () => {
   gamePlayers = [];
+  updateEndGameButtonVisibility();
+  activePlayer = null;
+  currentLocation = null;
   roleGiftPool = [];
   visitHistory.clear();
   locationVisitHistory.clear();
@@ -4837,6 +4753,9 @@ document.querySelector("#new-game-button").addEventListener("click", () => {
   pendingAccusation = null;
   suspicionsByTargetId.clear();
   pendingFakeDeath = null;
+  pendingClueToCollect = null;
+  pendingChancePropositionId = "";
+  pendingOutfitRevealPlayerId = "";
   returnToPlayerSelectionAfterReadAloud = false;
   isPlayerRoleVisible = true;
   currentRevealIndex = 0;
@@ -4847,6 +4766,13 @@ document.querySelector("#new-game-button").addEventListener("click", () => {
   homeButton.setAttribute("aria-current", "page");
   clearFeedback();
   document.querySelector("#page-title").focus({ preventScroll: true });
+});
+endGameButton.addEventListener("click", () => {
+  if (!gamePlayers.length) return;
+  const confirmed = window.confirm(
+    "Vill du avsluta spelet? Alla sparade speluppgifter tas bort.",
+  );
+  if (confirmed) newGameButton.click();
 });
 
 homeLink.addEventListener("click", (event) => {
@@ -5765,6 +5691,7 @@ if (savedGame) {
       savedGame.state.currentLocationCode,
       savedGame.state.activePlayerId,
     );
+    updateEndGameButtonVisibility();
     restorePlayerSetup(savedGame);
     restoreSavedGameInterface(savedGame, initialLocationCode);
     scheduleGameStateSave();
@@ -5777,17 +5704,18 @@ if (savedGame) {
       console.error("Could not clear the saved game after restore failed.", removeError);
     }
     gamePlayers = [];
+    updateEndGameButtonVisibility();
     activePlayer = null;
     pendingAccusation = null;
     pendingFakeDeath = null;
     showScreen(setupScreen);
-    if (initialLocationCode) showLocation(initialLocationCode, false);
+    if (initialLocationCode) openInitialLocation(initialLocationCode);
     showSaveStateWarning(
       "Spelet kunde inte återställas och har tagits bort. Starta ett nytt spel.",
     );
   }
 } else if (initialLocationCode) {
-  showLocation(initialLocationCode, false);
+  openInitialLocation(initialLocationCode);
 } else if (isLocalPreview) {
   homeButton.setAttribute("aria-current", "page");
 }
