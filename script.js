@@ -30,7 +30,14 @@ const hideRoleButton = document.querySelector("#hide-role-button");
 const firstTurnMessage = document.querySelector("#first-turn-message");
 const announcementSoundToggle = document.querySelector("#announcement-sound-toggle");
 const endGameButton = document.querySelector("#end-game-button");
+const endGameConfirmationDialog = document.querySelector("#end-game-confirmation-dialog");
+const confirmEndGameButton = document.querySelector("#confirm-end-game");
+const cancelEndGameButton = document.querySelector("#cancel-end-game");
 const newGameButton = document.querySelector("#new-game-button");
+const openGameGuideButton = document.querySelector("#open-game-guide");
+const gameGuideDialog = document.querySelector("#game-guide-dialog");
+const gameGuideScroll = gameGuideDialog.querySelector(".game-guide-scroll");
+const closeGameGuideButtons = gameGuideDialog.querySelectorAll("[data-close-game-guide]");
 const saveStateWarning = document.querySelector("#save-state-warning");
 const locationScreen = document.querySelector("#location-screen");
 const locationTitle = document.querySelector("#location-title");
@@ -4702,6 +4709,26 @@ announcementSoundToggle.addEventListener("click", () => {
     });
   }
 });
+openGameGuideButton.addEventListener("click", () => {
+  gameGuideScroll.scrollTop = 0;
+  gameGuideDialog.showModal();
+  gameGuideScroll.focus({ preventScroll: true });
+});
+closeGameGuideButtons.forEach((button) => {
+  button.addEventListener("click", () => gameGuideDialog.close());
+});
+gameGuideDialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  gameGuideDialog.close();
+});
+gameGuideDialog.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  event.preventDefault();
+  gameGuideDialog.close();
+});
+gameGuideDialog.addEventListener("close", () => {
+  openGameGuideButton.focus({ preventScroll: true });
+});
 roleGiftChoices.addEventListener("click", openRoleGift);
 hideRoleButton.addEventListener("click", hideCurrentRole);
 newGameButton.addEventListener("click", () => {
@@ -4769,10 +4796,22 @@ newGameButton.addEventListener("click", () => {
 });
 endGameButton.addEventListener("click", () => {
   if (!gamePlayers.length) return;
-  const confirmed = window.confirm(
-    "Vill du avsluta spelet? Alla sparade speluppgifter tas bort.",
-  );
-  if (confirmed) newGameButton.click();
+  endGameConfirmationDialog.showModal();
+  cancelEndGameButton.focus({ preventScroll: true });
+});
+cancelEndGameButton.addEventListener("click", () => endGameConfirmationDialog.close());
+endGameConfirmationDialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  endGameConfirmationDialog.close();
+});
+endGameConfirmationDialog.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  event.preventDefault();
+  endGameConfirmationDialog.close();
+});
+confirmEndGameButton.addEventListener("click", () => {
+  endGameConfirmationDialog.close();
+  newGameButton.click();
 });
 
 homeLink.addEventListener("click", (event) => {

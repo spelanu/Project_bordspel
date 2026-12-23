@@ -1979,6 +1979,221 @@ button {
   box-shadow: 0 12px 40px rgba(35, 18, 24, 0.28);
 }
 
+.game-guide-open-button {
+  width: 100%;
+  min-height: 2.8rem;
+  margin-top: 0.8rem;
+}
+
+.game-guide-dialog {
+  width: min(calc(100vw - 2rem), 30rem);
+  max-width: calc(100vw - 2rem);
+  height: min(82dvh, 52rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid #752338;
+  border-radius: 1.15rem;
+  color: #34262a;
+  background: #fffdf9;
+  box-shadow: 0 12px 40px rgba(35, 18, 24, 0.32);
+}
+
+.game-guide-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.game-guide-dialog::backdrop {
+  background: rgba(26, 17, 20, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+.game-guide-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid #ead8c5;
+  color: #fff;
+  background: linear-gradient(112deg, #681429 0%, #a6223b 52%, #76162d 100%);
+}
+
+.game-guide-eyebrow {
+  margin: 0 0 0.15rem;
+  color: #ffe6b7;
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+}
+
+.game-guide-header h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.2rem, 5vw, 1.55rem);
+  line-height: 1.1;
+}
+
+.game-guide-icon-close {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 2.5rem;
+  place-items: center;
+  padding: 0 0 0.15rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 1.65rem;
+  line-height: 1;
+}
+
+.game-guide-icon-close:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.game-guide-icon-close:focus-visible {
+  outline: 3px solid #ffe79a;
+  outline-offset: 2px;
+}
+
+.game-guide-scroll {
+  min-height: 0;
+  flex: 1 1 auto;
+  padding: 0.9rem clamp(0.9rem, 4vw, 1.35rem) 1.25rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.game-guide-scroll:focus-visible {
+  outline: 3px solid #c4455c;
+  outline-offset: -4px;
+}
+
+.game-guide-intro {
+  margin: 0 0 0.9rem;
+  color: #65565a;
+}
+
+.game-guide-section h3 {
+  margin: 0.2rem 0 0.55rem;
+  color: #315a46;
+  font-size: 1.2rem;
+  line-height: 1.25;
+}
+
+.game-guide-section h4 {
+  margin: 1.1rem 0 0.35rem;
+  color: #84243a;
+  font-size: 1.02rem;
+  line-height: 1.3;
+}
+
+.game-guide-section h5 {
+  margin: 0.85rem 0 0.3rem;
+  color: #315a46;
+  font-size: 0.94rem;
+  line-height: 1.3;
+}
+
+.game-guide-section p {
+  margin: 0.45rem 0;
+}
+
+.game-guide-section ul,
+.game-guide-section ol {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.45rem 0 0.7rem;
+  padding-left: 1.35rem;
+}
+
+.game-guide-section li {
+  padding-left: 0.1rem;
+}
+
+.game-guide-section strong {
+  color: #702034;
+}
+
+.game-guide-part-label {
+  margin: 0 0 0.2rem !important;
+  color: #8d6a30;
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.game-guide-divider {
+  height: 1px;
+  margin: 1.2rem 0;
+  border: 0;
+  background: #ead8c5;
+}
+
+.game-guide-footer {
+  flex: 0 0 auto;
+  padding: 0.65rem 1rem calc(0.65rem + env(safe-area-inset-bottom));
+  border-top: 1px solid #ead8c5;
+  background: #fffdf9;
+}
+
+.game-guide-footer .tool-dialog-close {
+  margin: 0;
+}
+
+.result-dialog.end-game-confirmation-dialog {
+  width: min(calc(100vw - 2rem), 24rem);
+  max-width: calc(100vw - 2rem);
+  min-height: 0;
+  min-block-size: 0;
+  max-height: calc(100dvh - 2rem);
+  padding: clamp(1rem, 5vw, 1.4rem);
+  border-color: #84243a;
+}
+
+.result-dialog.end-game-confirmation-dialog h2 {
+  margin-bottom: 0.6rem;
+  color: #84243a;
+  font-size: clamp(1.2rem, 5vw, 1.45rem);
+}
+
+.end-game-confirmation-dialog p {
+  margin: 0.45rem 0;
+  line-height: 1.5;
+}
+
+.end-game-confirmation-actions {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 0.8rem;
+}
+
+.end-game-confirmation-actions .start-button {
+  margin-top: 0;
+}
+
+.end-game-confirmation-actions .new-game-button {
+  width: 100%;
+  min-height: 3.25rem;
+  margin-top: 0.65rem;
+}
+
+.game-guide-dialog button:focus-visible {
+  outline: 3px solid #c4455c;
+  outline-offset: 3px;
+}
+
 .tool-dialog.impostor-objective-screen {
   margin: auto;
 }

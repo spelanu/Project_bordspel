@@ -148,6 +148,9 @@
               <button class="start-button" type="submit">
                 <span>Starta spelet</span>
               </button>
+              <button id="open-game-guide" class="new-game-button game-guide-open-button" type="button" aria-haspopup="dialog" aria-controls="game-guide-dialog">
+                Så spelar ni
+              </button>
               <p id="setup-feedback" class="setup-feedback" role="status" aria-live="polite" hidden></p>
             </form>
           </section>
@@ -314,6 +317,220 @@
           </div>
         </dialog>
       </main>
+
+      <dialog id="game-guide-dialog" class="game-guide-dialog" aria-labelledby="game-guide-title" aria-describedby="game-guide-intro">
+        <header class="game-guide-header">
+          <div>
+            <p class="game-guide-eyebrow">🎄 Bullerby Julmysteriet</p>
+            <h2 id="game-guide-title">Så spelar ni</h2>
+          </div>
+          <button id="close-game-guide-top" class="game-guide-icon-close" type="button" data-close-game-guide aria-label="Stäng spelguiden">×</button>
+        </header>
+        <div class="game-guide-scroll" tabindex="0">
+          <p id="game-guide-intro" class="game-guide-intro">En guide till spelets grunder, webbplatsen och reglerna.</p>
+
+          <section class="game-guide-section" aria-labelledby="game-guide-quick-title">
+            <p class="game-guide-part-label">Läs innan ni börjar</p>
+            <h3 id="game-guide-quick-title">Del 1 – Snabbguiden</h3>
+            <p><em>Läs detta innan ni börjar spela. Sedan är ni redo att köra!</em></p>
+
+            <h4>1. Starta spelet</h4>
+            <p>Bullerby Julmysteriet är ett juligt mysterium för <strong>4–8 spelare</strong>. Ni spelar på en fysisk spelplan med sex NFC-platser. Målet är att avslöja vem som är Bedragaren – innan det är för sent.</p>
+            <p>Börja med att öppna spelets webbplats och:</p>
+            <ul>
+              <li>Skriv in alla spelares namn och välj en egen färg åt var och en.</li>
+              <li>Välj vem som börjar: slumpmässigt eller den yngsta spelaren.</li>
+              <li>Välj om ni vill spela med <strong>Experimental-läget</strong>, som låser upp extra innehåll.</li>
+              <li>Alla pjäser börjar på Torget. Turordningen går sedan medsols.</li>
+            </ul>
+            <p>Spelet delar slumpmässigt ut rollen <strong>Bedragare</strong> till en spelare. Alla andra börjar som Grannar.</p>
+
+            <h4>2. Avslöja rollerna</h4>
+            <p>Telefonen skickas runt en spelare i taget. När det är din tur tar du telefonen lite avskilt och väljer en present för att se din roll.</p>
+            <p><strong>Håll rollen hemlig!</strong> Visa inte skärmen för någon och berätta inte vad du fick. Göm rollskärmen innan du lämnar över telefonen.</p>
+            <p>Ingen börjar som Detektiv. En Granne kan senare bli Detektiv genom att hitta ett förstoringsglas.</p>
+
+            <h4>3. Så går en tur till</h4>
+            <p>Varje spelare gör sin tur runt den fysiska spelplanen:</p>
+            <ol>
+              <li>Kasta tärningen och flytta din pjäs.</li>
+              <li>Stannar du på en NFC-plats skannar du den med telefonen. Att bara passera en plats räknas inte.</li>
+              <li>Välj ditt namn på webbplatsen och tryck på <strong>Fortsätt</strong>.</li>
+              <li>Du får vanligtvis tre möjliga handlingar. Välj en och följ instruktionerna på skärmen.</li>
+              <li>Läs resultatet noggrant. Vissa saker ska berättas för alla, medan annan information är privat.</li>
+              <li>Utför eventuella effekter på spelplanen eller nästa tur. När besöket är klart fortsätter spelet runt brädet.</li>
+            </ol>
+            <p>Alla handlingar är inte tillgängliga för alla roller eller på alla platser. Alternativen kan också förändras under spelets gång.</p>
+
+            <h4>4. Roller och mål</h4>
+            <p><strong>Bedragaren:</strong> Har ett hemligt uppdrag som visas privat i appen. Försök hålla din identitet och ditt uppdrag hemliga.</p>
+            <p><strong>Granne:</strong> Försöker tillsammans med de andra hitta Bedragaren. Du kan undersöka platser, samla information och försöka bli Detektiv.</p>
+            <p><strong>Detektiv:</strong> Har hittat ett förstoringsglas och kan samla ledtrådar om Bedragaren. Detektiver kan dela information med varandra och försöka avslöja vem som ligger bakom mysteriet.</p>
+
+            <h4>5. Några viktiga saker att komma ihåg</h4>
+            <ul>
+              <li>Håll hemlig information privat, även när telefonen skickas runt.</li>
+              <li>En ledtråd är inte automatiskt ett bevis. Flera spelare kan till exempel ha samma färg eller klädesplagg.</li>
+              <li>Detektiver kan kommunicera anonymt vid brevlådorna.</li>
+              <li>En formell anklagelse mot Bedragaren kan bara göras på Torget.</li>
+              <li>Power Coins är fysiska föremål. Webbplatsen håller inte reda på dem.</li>
+            </ul>
+            <p><strong>Det viktigaste: följ webbplatsens instruktioner, håll koll på vad som händer och lita inte blint på någon!</strong></p>
+          </section>
+
+          <hr class="game-guide-divider">
+
+          <section class="game-guide-section" aria-labelledby="game-guide-rules-title">
+            <p class="game-guide-part-label">Slå upp vid behov</p>
+            <h3 id="game-guide-rules-title">Del 2 – Regler och förtydliganden</h3>
+            <p><em>Den här delen finns som uppslagsguide om någon undrar hur en viss regel fungerar.</em></p>
+
+            <h4>Webbplatsen och den fysiska spelplanen</h4>
+            <p>Spelet använder en gemensam telefon. Webbplatsen sköter information, roller, platsbesök och handlingar. Den sköter däremot inte själva brädspelet.</p>
+            <p>Det betyder att spelarna tillsammans ansvarar för:</p>
+            <ul>
+              <li>Tärningskast och förflyttningar.</li>
+              <li>Vems tur det är.</li>
+              <li>Var alla fysiska pjäser står.</li>
+              <li>Vem som har Power Coins och när de används.</li>
+              <li>Att utföra fysiska effekter som webbplatsen instruerar om.</li>
+            </ul>
+
+            <h4>NFC-platserna</h4>
+            <p>Det finns sex NFC-kontroller på spelplanen:</p>
+            <ul>
+              <li>Blå huset</li>
+              <li>Gula huset S&amp;F</li>
+              <li>Gröna huset</li>
+              <li>Gula huset C&amp;J</li>
+              <li>Torget</li>
+              <li>Brevlådorna</li>
+            </ul>
+            <p>Skanna en plats först när din pjäs faktiskt har stannat där. Om du passerar en plats utan att stanna räknas det inte som ett besök.</p>
+            <p>När du skannar börjar webbplatsen med att fråga vem som utför besöket. Den fortsätter alltså inte automatiskt på någon annans tidigare skärm.</p>
+            <p>Varje plats kan erbjuda olika handlingar. Vissa är bara tillgängliga för vissa roller eller efter att särskilda saker har hänt.</p>
+
+            <h4>Hur fungerar handlingarna?</h4>
+            <p>Webbplatsen visar vanligtvis tre möjliga handlingar som passar din roll, plats och spelets nuvarande situation.</p>
+            <p>Du väljer en av dem och följer instruktionerna. En handling kan exempelvis:</p>
+            <ul>
+              <li>Ge information eller en ledtråd.</li>
+              <li>Låta dig välja en annan spelare eller plats.</li>
+              <li>Påverka en annan spelares nästa tur.</li>
+              <li>Innehålla en risk eller ett val.</li>
+            </ul>
+            <p>Du kan inte själv bläddra igenom alla handlingar i spelet. Alternativen väljs ut av webbplatsen och kan därför vara olika från besök till besök.</p>
+            <p>Läs alltid resultatet ordentligt. Om det står att något ska läsas högt ska du meddela det åt gruppen. Om informationen är privat ska du inte visa den eller läsa upp den.</p>
+
+            <h4>Roller och detektiver</h4>
+            <h5>Bedragaren</h5>
+            <p>Det finns exakt en Bedragare. Den spelaren får sitt eget hemliga uppdrag i appen.</p>
+            <p>Bedragaren ska hålla sin identitet och sitt uppdrag hemliga. De andra spelarna försöker samla information och lista ut vem det är.</p>
+            <p>Bedragarens exakta mål visas privat i appen och avslöjas inte i den här guiden.</p>
+
+            <h5>Grannar</h5>
+            <p>Alla spelare utom Bedragaren börjar som Grannar.</p>
+            <p>Grannar kan besöka hus, samla information och försöka hitta förstoringsglas. Hittar en Granne ett förstoringsglas blir spelaren en Detektiv.</p>
+
+            <h5>Detektiver</h5>
+            <p>Detektiver är Grannar som har hittat ett förstoringsglas. Flera Detektiver kan finnas samtidigt.</p>
+            <p>Detektiver kan:</p>
+            <ul>
+              <li>Samla ledtrådar om Bedragarens kläder.</li>
+              <li>Undersöka andra spelares kläder och jämföra dem med sina ledtrådar.</li>
+              <li>Dela information anonymt via brevlådornas gruppchatt.</li>
+              <li>Göra en formell anklagelse på Torget.</li>
+            </ul>
+            <p>Detektiver känner inte automatiskt till varandras identiteter. Använd kommunikationen och informationen ni hittar för att samarbeta.</p>
+
+            <h5>Förstoringsglas</h5>
+            <p>En Granne som tar ett förstoringsglas blir Detektiv.</p>
+            <p>Alla förstoringsglas är inte tillgängliga från början:</p>
+            <ul>
+              <li>Vissa källor kan bara användas en gång.</li>
+              <li>En källa i ett hus låses upp efter fem bekräftade platsbesök.</li>
+              <li>Ett förstoringsglas kan också bli tillgängligt vid brevlådorna.</li>
+            </ul>
+            <p>Bedragaren blir inte Detektiv genom att ta ett förstoringsglas från brevlådorna.</p>
+
+            <h5>Klädledtrådar och samlingen</h5>
+            <p>Bedragaren har en privat vinterklädsel. Detektiver kan hitta ledtrådar om vilka kläder och färger Bedragaren har.</p>
+            <p>Ledtrådarna sparas i Detektivens privata <strong>Samling</strong>. Där kan man se vilken information man redan har och vad som fortfarande saknas.</p>
+            <p>En Detektiv kan också undersöka en annan spelares kläder och jämföra dem med sina ledtrådar.</p>
+            <p><strong>Viktigt:</strong> En enskild klädesdetalj är inte ett säkert bevis. Flera spelare kan exempelvis ha samma färg på ett plagg. Jämför flera ledtrådar innan ni drar slutsatser.</p>
+
+            <h4>Anklagelser och misstankar</h4>
+            <p>Det finns två olika sätt att misstänka någon. <strong>Blanda inte ihop dem!</strong></p>
+            <h5>1. Detektivens formella anklagelse</h5>
+            <p>En Detektiv kan göra en formell anklagelse mot Bedragaren, men endast när Detektiven befinner sig på Torget.</p>
+            <ul>
+              <li><strong>Rätt anklagelse:</strong> Detektiverna och Grannarna vinner spelet.</li>
+              <li><strong>Fel anklagelse:</strong> Bedragaren får veta vem som anklagade vid sitt nästa bekräftade platsbesök.</li>
+            </ul>
+            <p>Tänk därför igenom anklagelsen noggrant innan ni använder den.</p>
+
+            <h5>2. Privat misstankeomröstning</h5>
+            <p>Det finns också en separat handling där Grannar och Detektiver kan misstänka en annan spelare privat.</p>
+            <p>Webbplatsen räknar rösterna från de röstberättigade spelarna som inte är Bedragaren, med undantag för den som blir misstänkt.</p>
+            <p>Om det uppstår konsensus får det följande konsekvenser:</p>
+            <ul>
+              <li><strong>Om en Granne eller Detektiv blir utslagen:</strong> Spelaren flyttas tillbaka till Torget och förlorar sina Power Coins. En Detektiv förlorar dessutom sitt förstoringsglas och kan därmed bli Granne igen.</li>
+              <li><strong>Om Bedragaren blir utpekad genom omröstningen:</strong> Bedragaren vinner spelet.</li>
+            </ul>
+            <p>Det här är alltså inte samma sak som en Detektivs formella anklagelse på Torget.</p>
+
+            <h4>Presenter och information</h4>
+            <p>Presenter används för att dela ut och överföra information.</p>
+            <p>En Detektiv kan skicka en ledtråd i en present till en annan spelare. Mottagaren kan välja att ta emot presenten eller skicka den vidare.</p>
+            <p>Webbplatsen visar neutrala presentbilder, så innehållet avslöjas inte innan presenten öppnas. Följ instruktionerna på skärmen för att hantera presenter.</p>
+            <p>Presenter kan också användas när spelarna avslöjar sina roller i början av spelet. Håll alltid innehållet hemligt om det är privat.</p>
+
+            <h4>Platser och särskilda funktioner</h4>
+            <p>De sex NFC-platserna kan erbjuda olika handlingar.</p>
+            <p><strong>Torget:</strong> Alla börjar här. Det är också den enda plats där en Detektiv kan göra en formell anklagelse.</p>
+            <p><strong>Brevlådorna:</strong> Detektiver kan använda en anonym gruppchatt för att dela misstankar eller ledtrådar från sin Samling.</p>
+            <p><strong>Husen:</strong> Här kan det finnas ledtrådar, förstoringsglas och andra handlingar som beror på spelarens roll och vad som har hänt tidigare.</p>
+            <p>I Experimental-läget finns dessutom extra innehåll, till exempel undersökningar av husdjur, kameror, källare och balkonger. Vilka handlingar som dyker upp beror på spelets situation.</p>
+
+            <h4>Power Coins</h4>
+            <p>Power Coins är fysiska föremål. Webbplatsen registrerar inte vem som håller dem eller när de används. Spelarna måste själva hålla reda på dem och genomföra deras effekter på spelplanen.</p>
+            <p>En av de angivna mynteffekterna är ett <strong>bytesmynt</strong>: den som använder det byter plats på sin egen pjäs och valfri annan spelares pjäs.</p>
+            <p>Det här är en fysisk mynteffekt och ska inte blandas ihop med webbplatsens separata handlingar som kan byta spelares positioner.</p>
+
+            <h4>Telefonen, sparandet och privat information</h4>
+            <p>Spelet sparas automatiskt i samma telefons webbläsare som ni spelar på.</p>
+            <ul>
+              <li>Spelet kan stängas mellan turerna. Skanna bara nästa NFC-plats när det är dags igen.</li>
+              <li>Sparandet fungerar endast på samma telefon, i samma webbläsare och på samma webbplats.</li>
+              <li>Spelet synkroniseras inte mellan olika telefoner.</li>
+              <li>När ni startar ett nytt spel eller avslutar spelet rensas den sparade spelomgången.</li>
+              <li>Om inget spel har startats kommer webbplatsen att visa startinställningarna.</li>
+            </ul>
+            <p>Tänk på att telefonen delas mellan spelarna. Lämna inte en privat skärm öppen när du skickar vidare telefonen. Läs inte upp privat information och låt inte andra titta på skärmen.</p>
+
+            <h4>Regler som behöver bestämmas före spelet</h4>
+            <p>Följande detaljer är inte helt fastslagna i den nuvarande regelbeskrivningen. Bestäm dem tillsammans innan ni börjar, så slipper ni onödiga diskussioner mitt i spelet.</p>
+            <ul>
+              <li><strong>Tärningen och förflyttning:</strong> Exakta vägval, om man får stanna tidigare än tärningen visar och om flera pjäser får stå på samma ruta behöver förtydligas.</li>
+              <li><strong>Power Coins:</strong> Bytesmyntets effekt är beskriven, men det exakta antalet mynt och eventuella användningsbegränsningar är inte angivna. Äldre beskrivningar av andra mynteffekter är inte bekräftade som slutgiltiga regler.</li>
+              <li><strong>Extra funktioner:</strong> Rollen Gubben och PIN-skydd för spelare finns inte i den nuvarande versionen.</li>
+            </ul>
+            <p><strong>Kom ihåg att webbplatsen och spelplanen fungerar tillsammans, men att spelarna själva ansvarar för att hålla ordning på de fysiska delarna av spelet.</strong></p>
+          </section>
+        </div>
+        <footer class="game-guide-footer">
+          <button id="close-game-guide" class="tool-dialog-close" type="button" data-close-game-guide>Tillbaka till spelet</button>
+        </footer>
+      </dialog>
+
+      <dialog id="end-game-confirmation-dialog" class="result-dialog end-game-confirmation-dialog" aria-labelledby="end-game-confirmation-title" aria-describedby="end-game-confirmation-copy">
+        <h2 id="end-game-confirmation-title">Avsluta spelet?</h2>
+        <p id="end-game-confirmation-copy">Hela det sparade spelet och alla framsteg tas bort. Det här går inte att ångra.</p>
+        <div class="end-game-confirmation-actions">
+          <button id="confirm-end-game" class="start-button" type="button">Ja, avsluta spelet</button>
+          <button id="cancel-end-game" class="new-game-button" type="button">Avbryt</button>
+        </div>
+      </dialog>
 
       <dialog id="result-dialog" class="result-dialog" aria-labelledby="result-dialog-title" aria-describedby="result-gift-copy">
         <div id="result-effect-art" class="result-effect-art" aria-hidden="true" hidden></div>
